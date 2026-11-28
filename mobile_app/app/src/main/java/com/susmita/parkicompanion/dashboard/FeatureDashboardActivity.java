@@ -20,6 +20,7 @@ import com.susmita.parkicompanion.assessment.HandwritingTestActivity;
 import com.susmita.parkicompanion.assessment.VoiceTestActivity;
 
 public class FeatureDashboardActivity extends AppCompatActivity {
+    public static final String BASE_URL = "http://192.168.1.29:8000/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
