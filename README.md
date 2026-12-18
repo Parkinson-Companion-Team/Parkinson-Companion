@@ -55,6 +55,15 @@ stored under `/ai_ml/ml_engine/data/write/`, while voice data is stored under
 authenticated requests at `/api-token-auth/`, `/writing-test/analyze/`, and
 `/writing-test/history/`.
 
+#to start cloudfared tunnel-----
+on first terminal run= .\.venv\Scripts\Activate.ps1
+$env:DJANGO_ALLOWED_HOSTS=".trycloudflare.com"
+python manage.py runserver
+
+on second terminal run= & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8000
+
+then copy the tunnel link to ApiJava in Android Studio- build the app- generate app
+
 Known limitations include scanned-paper training data, untested touchscreen
 drawings, only five Parkinson's patient groups in validation, an age confound
 between healthy and Parkinson's participants, and duplicate drawings filed
