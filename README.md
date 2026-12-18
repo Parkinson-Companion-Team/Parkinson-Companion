@@ -6,10 +6,10 @@ Final-year group project, Brainware University, Year 4
 
 ## Team
 
-| Module | Folder | Contributor |
-|---|---|---|
-| Mobile app (frontend) | /mobile_app | Susmita Biswas (@Suhasini100) |
-| AI/ML models & API | /ai_ml | Jotirmoy Mondal (@Jotirmoy-Mondal) |
+| Module                | Folder      | Contributor                        |
+| --------------------- | ----------- | ---------------------------------- |
+| Mobile app (frontend) | /mobile_app | Susmita Biswas (@Suhasini100)      |
+| AI/ML models & API    | /ai_ml      | Jotirmoy Mondal (@Jotirmoy-Mondal) |
 
 ## How the two parts connect
 
@@ -54,6 +54,15 @@ stored under `/ai_ml/ml_engine/data/write/`, while voice data is stored under
 `/ai_ml/ml_engine/data/voice/`. The API accepts
 authenticated requests at `/api-token-auth/`, `/writing-test/analyze/`, and
 `/writing-test/history/`.
+
+#to start cloudfared tunnel-----
+on first terminal run= .\.venv\Scripts\Activate.ps1
+$env:DJANGO_ALLOWED_HOSTS=".trycloudflare.com"
+python manage.py runserver
+
+on second terminal run= & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8000
+
+then copy the tunnel link to ApiJava in Android Studio- build the app- generate app
 
 Known limitations include scanned-paper training data, untested touchscreen
 drawings, only five Parkinson's patient groups in validation, an age confound
