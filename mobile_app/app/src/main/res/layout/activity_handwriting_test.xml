@@ -21,9 +21,19 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
-        android:text="Draw the selected pattern below."
+        android:text="Draw the selected pattern below or upload a picture."
         android:textColor="#606B66"
         android:textSize="15sp" />
+
+    <Button
+        android:id="@+id/btnUploadPicture"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#477D70"
+        android:text="Upload Picture"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF" />
 
     <com.susmita.parkicompanion.view.DrawView
         android:id="@+id/drawView"

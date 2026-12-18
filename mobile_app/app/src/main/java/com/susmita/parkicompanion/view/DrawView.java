@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -16,8 +17,10 @@ import java.util.List;
 public class DrawView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint imagePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final List<Path> paths = new ArrayList<>();
     private Path currentPath;
+    private Bitmap importedImage;
 
     public DrawView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -40,6 +43,7 @@ public class DrawView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        drawImportedImage(canvas, getWidth(), getHeight());
         for (Path path : paths) {
             canvas.drawPath(path, paint);
         }
@@ -78,19 +82,33 @@ public class DrawView extends View {
     public void clear() {
         paths.clear();
         currentPath = null;
+        if (importedImage != null) {
+            importedImage.recycle();
+            importedImage = null;
+        }
+        invalidate();
+    }
+
+    public void setImportedImage(Bitmap image) {
+        if (importedImage != null && importedImage != image) {
+            importedImage.recycle();
+        }
+        importedImage = image;
         invalidate();
     }
 
     public boolean isEmpty() {
-        return paths.isEmpty() && currentPath == null;
+        return importedImage == null && paths.isEmpty() && currentPath == null;
     }
 
     public Bitmap export() {
         Bitmap bitmap = Bitmap.createBitmap(1024, 1024, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         canvas.drawColor(Color.WHITE);
-        float scale = getWidth() == 0 ? 1f : 1024f / getWidth();
-        canvas.scale(scale, scale);
+        float width = getWidth() == 0 ? 1024f : getWidth();
+        float height = getHeight() == 0 ? 1024f : getHeight();
+        canvas.scale(1024f / width, 1024f / height);
+        drawImportedImage(canvas, width, height);
         for (Path path : paths) {
             canvas.drawPath(path, paint);
         }
@@ -98,5 +116,19 @@ public class DrawView extends View {
             canvas.drawPath(currentPath, paint);
         }
         return bitmap;
+    }
+
+    private void drawImportedImage(Canvas canvas, float width, float height) {
+        if (importedImage == null || width <= 0 || height <= 0) {
+            return;
+        }
+
+        float scale = Math.min(width / importedImage.getWidth(), height / importedImage.getHeight());
+        float imageWidth = importedImage.getWidth() * scale;
+        float imageHeight = importedImage.getHeight() * scale;
+        float left = (width - imageWidth) / 2f;
+        float top = (height - imageHeight) / 2f;
+        canvas.drawBitmap(importedImage, null,
+                new RectF(left, top, left + imageWidth, top + imageHeight), imagePaint);
     }
 }
