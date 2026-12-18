@@ -1,12 +1,16 @@
 package com.susmita.parkicompanion.assessment;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.gson.JsonObject;
@@ -18,6 +22,7 @@ import com.susmita.parkicompanion.view.DrawView;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 import okhttp3.Call;
 import okhttp3.MediaType;
@@ -27,15 +32,28 @@ import okhttp3.Response;
 
 public class HandwritingTestActivity extends AppCompatActivity {
 
+    private static final int MAX_IMAGE_DIMENSION = 2048;
+
     private DrawView drawView;
     private Button submitButton;
+    private Button clearButton;
+    private Button uploadImageButton;
     private ProgressBar progressBar;
     private TextView resultText;
     private String testType;
+    private ActivityResultLauncher<String> imagePicker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        imagePicker = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        loadPicture(uri);
+                    }
+                }
+        );
         setContentView(R.layout.activity_handwriting_test);
 
         testType = getIntent().getStringExtra("test_type");
@@ -43,7 +61,8 @@ public class HandwritingTestActivity extends AppCompatActivity {
             testType = "spiral";
         }
         drawView = findViewById(R.id.drawView);
-        Button clearButton = findViewById(R.id.btnClearDrawing);
+        clearButton = findViewById(R.id.btnClearDrawing);
+        uploadImageButton = findViewById(R.id.btnUploadPicture);
         submitButton = findViewById(R.id.btnSubmitDrawing);
         progressBar = findViewById(R.id.progressDrawing);
         resultText = findViewById(R.id.tvDrawingResult);
@@ -52,16 +71,93 @@ public class HandwritingTestActivity extends AppCompatActivity {
             drawView.clear();
             resultText.setText("");
         });
+        uploadImageButton.setOnClickListener(v -> imagePicker.launch("image/*"));
         submitButton.setOnClickListener(v -> submitDrawing());
+    }
+
+    private void loadPicture(Uri uri) {
+        setControlsEnabled(false);
+        progressBar.setVisibility(View.VISIBLE);
+        resultText.setText("Loading picture...");
+
+        new Thread(() -> {
+            Bitmap bitmap = null;
+            IOException loadError = null;
+            try {
+                bitmap = decodePicture(uri);
+            } catch (IOException error) {
+                loadError = error;
+            }
+
+            Bitmap loadedBitmap = bitmap;
+            IOException error = loadError;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    if (loadedBitmap != null) {
+                        loadedBitmap.recycle();
+                    }
+                    return;
+                }
+
+                setControlsEnabled(true);
+                progressBar.setVisibility(View.GONE);
+                if (error != null || loadedBitmap == null) {
+                    resultText.setText("Could not load that picture. Choose another image.");
+                    return;
+                }
+
+                drawView.setImportedImage(loadedBitmap);
+                resultText.setText("Picture loaded. Submit when ready.");
+            });
+        }, "handwriting-image-loader").start();
+    }
+
+    private Bitmap decodePicture(Uri uri) throws IOException {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream input = getContentResolver().openInputStream(uri)) {
+            if (input == null) {
+                throw new IOException("Unable to open selected picture");
+            }
+            BitmapFactory.decodeStream(input, null, bounds);
+        }
+
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw new IOException("Selected file is not a supported image");
+        }
+
+        int sampleSize = 1;
+        while (Math.max(bounds.outWidth / sampleSize, bounds.outHeight / sampleSize) > MAX_IMAGE_DIMENSION) {
+            sampleSize *= 2;
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sampleSize;
+        try (InputStream input = getContentResolver().openInputStream(uri)) {
+            if (input == null) {
+                throw new IOException("Unable to open selected picture");
+            }
+            Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
+            if (bitmap == null) {
+                throw new IOException("Selected file is not a supported image");
+            }
+            return bitmap;
+        }
+    }
+
+    private void setControlsEnabled(boolean enabled) {
+        clearButton.setEnabled(enabled);
+        uploadImageButton.setEnabled(enabled);
+        submitButton.setEnabled(enabled);
     }
 
     private void submitDrawing() {
         if (drawView.isEmpty()) {
-            resultText.setText("Draw something before submitting.");
+            resultText.setText("Draw something or upload a picture before submitting.");
             return;
         }
 
-        submitButton.setEnabled(false);
+        setControlsEnabled(false);
         progressBar.setVisibility(View.VISIBLE);
         resultText.setText("Uploading...");
         File drawingFile = new File(getCacheDir(), "drawing.png");
@@ -132,7 +228,7 @@ public class HandwritingTestActivity extends AppCompatActivity {
 
     private void showResult(String message) {
         runOnUiThread(() -> {
-            submitButton.setEnabled(true);
+            setControlsEnabled(true);
             progressBar.setVisibility(View.GONE);
             resultText.setText(message);
         });
@@ -140,7 +236,7 @@ public class HandwritingTestActivity extends AppCompatActivity {
 
     private void showError(String message) {
         runOnUiThread(() -> {
-            submitButton.setEnabled(true);
+            setControlsEnabled(true);
             progressBar.setVisibility(View.GONE);
             resultText.setText(message);
         });
