@@ -11,3 +11,11 @@ the same Wi-Fi network, and run Django with:
 cd ai_ml
 python manage.py runserver 0.0.0.0:8000
 ```
+
+The tremor test is frontend-only: IMU, touchscreen hold, and tap samples are
+analyzed for descriptive signal features in memory, but are not uploaded or
+clinically interpreted. Users may explicitly save feature summaries to
+app-private, non-backed-up storage on the device. No trained tremor model is used.
+The session summary can also be explicitly uploaded to the authenticated
+`/tremor-test/sessions/` API. Only computed features are sent, never raw sensor
+or touchscreen traces.

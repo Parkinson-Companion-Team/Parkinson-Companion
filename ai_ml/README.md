@@ -48,6 +48,8 @@ python manage.py runserver
 - `POST /writing-test/analyze/` accepts multipart `test_type=spiral|meander` and
   `uploaded_file=PNG/JPG`.
 - `GET /writing-test/history/` returns the authenticated user's writing history.
+- `POST /tremor-test/sessions/` stores an authenticated, user-owned tremor
+  feature summary; `GET /tremor-test/sessions/` returns the latest 20 summaries.
 - `POST /voice-test/upload/` accepts multipart `task_type=vowel|ddk|reading` and
   `audio=WAV 16 kHz mono PCM16`.
 

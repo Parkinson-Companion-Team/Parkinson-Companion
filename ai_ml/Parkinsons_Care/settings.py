@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'writing_test',
     'voice_test',
+    'tremor_test',
 ]
 
 MIDDLEWARE = [

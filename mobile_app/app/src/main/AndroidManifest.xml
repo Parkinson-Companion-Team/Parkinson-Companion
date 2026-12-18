@@ -120,6 +120,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".assessment.TremorTestActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".auth.SignUpActivity"
             android:exported="false" />
 

@@ -17,6 +17,7 @@ import com.susmita.parkicompanion.diet.ui.DietTrackerActivity;
 import com.susmita.parkicompanion.medicine.ui.MedicineListActivity;
 import com.susmita.parkicompanion.todo.ui.TodoSplashActivity;
 import com.susmita.parkicompanion.assessment.HandwritingTestActivity;
+import com.susmita.parkicompanion.assessment.TremorTestActivity;
 
 public class FeatureDashboardActivity extends AppCompatActivity {
 
@@ -97,7 +98,11 @@ public class FeatureDashboardActivity extends AppCompatActivity {
 
         // Row 4: Voice Test | Tremor Test
         setupCard(R.id.cardVoice, "🎙️ Voice Test", "Vocal acoustics and speech pattern analysis for phonation health.");
-        setupCard(R.id.cardTremor, "🤲 Tremor Test", "Accelerometer-based tremor and motor fluctuation detection.");
+        View cardTremor = findViewById(R.id.cardTremor);
+        if (cardTremor != null) {
+            cardTremor.setOnClickListener(v ->
+                    startActivity(new Intent(this, TremorTestActivity.class)));
+        }
 
         // Row 5: Progress Tracking | AI Assistant
         setupCard(R.id.cardProgress, "📈 Progress Tracking", "Monitor your symptom progression over time with visual charts.");
